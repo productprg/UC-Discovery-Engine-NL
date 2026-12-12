@@ -2,6 +2,13 @@
 
 Generated from the repository data by `scripts/build_evidence_log.py`. Dataset built 2026-12-11T19:56:47+00:00. Live engine: https://productprg.github.io/UC-Discovery-Engine-NL/
 
+## At a glance
+- **Collected:** 4,746 public items (Google Play, App Store, the researcher's sheet of public posts, hand-copied YouTube comments). **Removed in cleaning:** 1,968 (too short, duplicates, outside 18 months, harmful). **Kept:** 2,778.
+- **Read by AI:** 823 items (all of the researcher's sheet and YouTube, plus a seeded, stratified sample of new store reviews). **Core set** (main services, India): 647.
+- **Survey:** 30 people, totals only. **Follow-up interviews:** 6 (no names). Both are on the engine page *Insights > Interviews and survey*: https://productprg.github.io/UC-Discovery-Engine-NL/#interviews
+- **Human check of the AI:** round 1 = 36% of answers matched on 20 harder comments; round 2 = 63% on 20 short, clear comments after shared rules (section 7). Five AI outputs were rejected on review (section 8c).
+- **Prototype AI check (CleanProof, Part 5):** the note reader got 19 of 27 test notes exactly right with rules + AI, 17 with rules only (section 11).
+
 ## 1. Objective, metric and scope
 **Metric.** For a selected month, each customer whose first completed booking that month is in a core category (InstaHelp excluded) is an anchor, counted once. Numerator: anchors with at least one later qualifying completed booking (any category) within 90 days, excluding redos, warranty claims and refunded bookings. Denominator: anchors with a fully observed 90-day window. **Public feedback cannot measure this rate.** Stated intent is not completed behaviour, and review frequencies are never converted into a retention rate.
 
@@ -154,5 +161,17 @@ No round-2 comment or AI answer was changed after the person's labels.
 - **Items, not people:** counts are feedback items. One person may author several.
 - **Star fix:** the site can re-weight comments so each star rating has its real share of Google Play ratings ("Negativity check" on the Summary). This fixes the star mix only; it cannot add people who never wrote (silent churn).
 
-## 10. Reproduce
+## 10. Primary research: survey and interviews
+- **Survey** (30 people, the researcher's Google Form). Names and timestamps are dropped; only totals are published (`data/survey.json`). It is a small convenience sample, mostly Bengaluru and cleaning; it shows stated behaviour, not the true 90-day rate.
+- **Follow-up interviews** (6 people, P1 to P6, `data/followup_interviews.json`). Short quotes, shortened by the researcher with the meaning kept. P1's quote is from the researcher's interview notes; P2 to P6 from the researcher's quote sheet. No names are published.
+- Earlier practice interviews that were simulated are not used anywhere as evidence.
+- Where to see it: https://productprg.github.io/UC-Discovery-Engine-NL/#interviews
+
+## 11. Prototype AI check (CleanProof, Part 5)
+The CleanProof prototype reads a customer's free-text note after a cleaning visit and marks each area as missed, partly done, good, damaged or out of package. It runs in the browser (rules plus the small `Xenova/nli-deberta-v3-xsmall` model).
+- 27 test notes, expected answers written by the builder before the model ran (not blind, not customer-written).
+- **Rules + AI (as in the app): 19 of 27 notes exactly right (70%).** Rules only: 17 of 27 (63%). The AI model alone: 10 of 23 (44%), so it is used only to back up the rules, never alone.
+- Where it fails: notes that are partly done ("marks remain"), mixed notes, and out-of-package requests. Full table: https://github.com/productprg/MVP-1/blob/main/tests/ai-eval/RESULTS.md
+
+## 12. Reproduce
 See README: `scripts/import_feedback_v5.py`, `import_survey.py`, `clean.py`, `classify.py`, `compute.py`, `select_golden.py`, `build_evidence_log.py`. Tests: `pytest`, `node --test tests/core.test.mjs`, `tests/browser_smoke.mjs --live-ai` (runs in the *Test* GitHub Action on every push).
