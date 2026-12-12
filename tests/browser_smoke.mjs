@@ -75,6 +75,9 @@ await p.locator("[data-act=desk-sources]").first().click(); await p.waitForTimeo
 check("desk: View sources lists the evidence", (await p.locator("#drawer-title").innerText()).includes("Sources"));
 await p.keyboard.press("Escape");
 await p.screenshot({ path: "tests/results/desk.png" });
+await p.goto(base + "#interviews"); await p.waitForSelector("#voices", { state: "visible" });
+{ const t = await p.locator("#voices").innerText(); const fi = JSON.parse(fs.readFileSync("data/followup_interviews.json")).items;
+  check("interviews view: table rows match the file, and no names", (await p.locator("#voices tbody tr").count()) === fi.length && !/Satyam|Kavya|Faizan/.test(t)); }
 await p.goto(base + "#overview"); await p.waitForSelector("#dash", { state: "visible" });
 check("dashboard: at-a-glance charts draw (2 rings, reasons bars)", (await p.locator("#dash .donut svg").count()) === 2 && (await p.locator("#dash .glance .bar").count()) >= 3);
 await p.click('[data-act="dview"][data-v="bias"]'); check("dashboard: negativity check draws 5 rows", (await p.locator("#dash .drow").count()) === 5);

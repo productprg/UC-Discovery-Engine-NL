@@ -1,0 +1,11 @@
+{
+ "about": "Six follow-up conversations by the researcher with survey respondents who agreed to talk. No names: people are P1 to P6. Quotes are the person's words, shortened for length by the researcher with the meaning kept. 'Bookings' is what the person said or picked in the survey.",
+ "items": [
+  {"id": "P1", "service": "Cleaning", "bookings": "16", "back_in_90_days": "No", "next_job": "House help does it", "quote": "Sometimes I get tired of booking… I get it done with house help these days."},
+  {"id": "P2", "service": "Cleaning", "bookings": "2–3", "back_in_90_days": "No", "next_job": "No need yet", "quote": "No complaints. I just haven't had another situation where I needed to book."},
+  {"id": "P3", "service": "Cleaning", "bookings": "2–3", "back_in_90_days": "No", "next_job": "Tired of explaining", "quote": "I don't want to explain everything from scratch every time."},
+  {"id": "P4", "service": "Cleaning", "bookings": "2–3", "back_in_90_days": "Yes", "next_job": "Cleaning", "quote": "I'd appreciate a clear record of what was completed."},
+  {"id": "P5", "service": "AC repair", "bookings": "2–3", "back_in_90_days": "Yes", "next_job": "Another service", "quote": "I would prefer knowing what is included before confirming."},
+  {"id": "P6", "service": "Salon", "bookings": "7+", "back_in_90_days": "Yes", "next_job": "Another service", "quote": "I already know where to look. I don't need extra features."}
+ ]
+}

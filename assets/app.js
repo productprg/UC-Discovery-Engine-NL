@@ -4,7 +4,7 @@ import * as Desk from "./desk.js";
 
 // =============================================================== data
 const D = {};
-const FILES = ["taxonomy", "evidence", "stats", "opportunities", "survey", "run_log", "cleaning_stats", "corrections", "golden_set", "business_context", "golden_human_labels", "interviews", "golden_round1"];
+const FILES = ["taxonomy", "evidence", "stats", "opportunities", "survey", "run_log", "cleaning_stats", "corrections", "golden_set", "business_context", "golden_human_labels", "interviews", "golden_round1", "followup_interviews"];
 async function loadData() {
   await Promise.all(FILES.map(async (f) => { try { D[f] = await fetch(`data/${f}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)); } catch { D[f] = null; } }));
   if (!D.golden_human_labels?.labels) D.golden_human_labels = null;
@@ -384,6 +384,28 @@ SEC.journey = () => {
 // ---------------- who's different
 function outcome(r) { if (RET_POS.includes(r.repeat_status)) return "Booked again"; if (RET_NEG.includes(r.repeat_status)) return (r.alternatives || []).length ? "Went elsewhere" : "Stopped"; return "Doesn't say"; }
 const OUT = ["Booked again", "Stopped", "Went elsewhere", "Doesn't say"], OCOL = ["var(--praise)", "var(--problem)", "var(--s5)", "var(--rule)"];
+// Primary research: follow-up interviews (no names) and the survey, totals only.
+SEC.voices = () => {
+  const F = D.followup_interviews?.items || [], sv = D.survey;
+  const q = (re) => sq(re), top = (re, k = 4, skip = /Not applicable|^Other$|not sure|can.t remember/i) => { const x = q(re); return x ? `<ul class="vlist">${sorted(x.counts).filter(([key]) => !skip.test(key)).slice(0, k).map(([key, v]) => `<li><b>${v}</b><span>${esc(SHORT[key] || key)}</span></li>`).join("")}</ul>` : ""; };
+  const SHORT = { "A local person I already knew": "A local person they knew", "I did it myself": "Did it themselves", "Another app / online platform": "Another app", "Society / building staff arranged someone": "Building staff", "Trust, safety or professional conduct": "Trust, safety or conduct", "Pricing, billing or payment transparency": "Pricing or billing", "Service quality or incomplete work": "Poor or unfinished work", "Support / communication / issue resolution": "Support and communication", "They were a one-time provider; I did not keep their details": "Did not keep them", "I saved their number but have not contacted them": "Saved, never called", "I wanted the same professional again but could not reach / rebook them": "Wanted them, could not rebook", "I contacted them directly for another job": "Called them directly" };
+  const ret = q(/another Urban Company booking within the following 90/i)?.counts || {}, rN = Object.values(ret).reduce((a, b) => a + b, 0);
+  const yes = (ret["Yes — a different core service category"] || 0) + (ret["Yes — same service category"] || 0), full = rN - (ret["The full 90 days have not passed yet"] || 0);
+  const pill = (v) => `<span class="pill ${v === "Yes" ? "good" : "bad"}">${v === "Yes" ? "Came back" : "Did not"}</span>`;
+  return `<section class="block" id="voices"><div class="wrap">
+    <p class="eyebrow">Primary research</p><h2>Interviews and survey</h2>
+    <h3 style="margin-top:18px">${F.length} follow-up interviews</h3>
+    <div class="tablewrap"><table class="small"><thead><tr><th>Person</th><th>Service</th><th>UC bookings</th><th>Back in 90 days?</th><th>What happened</th><th>In their words</th></tr></thead><tbody>
+    ${F.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.service)}</td><td>${esc(r.bookings)}</td><td>${pill(r.back_in_90_days)}</td><td>${esc(r.next_job)}</td><td>“${esc(r.quote)}”</td></tr>`).join("")}</tbody></table></div>
+    <p class="tiny faint">No names. Quotes are shortened, with the meaning kept.</p>
+    <h3 style="margin-top:26px">Survey of ${sv?.n_responses ?? 0} people (totals only)</h3>
+    <div class="vgrid">
+      <div class="card"><h4>Booked again within 90 days</h4><p class="big num">${yes} of ${full}</p><p class="small muted">People whose 90 days are over.</p></div>
+      <div class="card"><h4>Who did the next job</h4>${top(/who actually did the work/i, 4)}</div>
+      <div class="card"><h4>What would stop them booking again</h4>${top(/TWO of these issues/i, 4, /None of these/i)}</div>
+      <div class="card"><h4>After the visit, the worker's details</h4>${top(/relationship with the/i, 4, /remember|prefer a different/i)}</div>
+    </div></div></section>`;
+};
 SEC.segments = () => {
   const c = pool();
   const groups = {
@@ -708,7 +730,7 @@ function renderLab() {
 const TABS = [
   ["home", "Summary", "c1", [["home", "Summary", ["top", "dash"]]]],
   ["ask", "Ask the Desk", "c5", [["desk", "Research assistant", ["desk"]], ["lab", "Analyse your data", ["lab"]]]],
-  ["found", "Insights", "c2", [["findings", "Key insights", ["findings"]], ["questions", "Research questions", ["questions"]], ["journey", "Customer journey", ["journey"]], ["segments", "Segments", ["segments"]]]],
+  ["found", "Insights", "c2", [["findings", "Key insights", ["findings"]], ["questions", "Research questions", ["questions"]], ["journey", "Customer journey", ["journey"]], ["segments", "Segments", ["segments"]], ["interviews", "Interviews and survey", ["voices"]]]],
   ["ideas", "Opportunities", "c4", [["opportunities", "Opportunities", ["opportunities"]]]],
   ["how", "Methodology", "c3", [["method", "Pipeline", ["method"]], ["sources", "Data sources", ["sources"]], ["validation", "AI evidence log", ["validation"]], ["caveats", "Bias and limits", ["caveats"]]]],
 ];
